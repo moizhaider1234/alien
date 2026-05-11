@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIENUNC — The Coolest Alien Uncle on Solana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00FF41;
+    --black: #000000;
+    --dark: #050a05;
+    --green-glow: #00FF4180;
+    --green-dim: #00cc33;
+    --white: #e8ffe8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--green);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,65,0.03) 2px,
+      rgba(0,255,65,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* NOISE TEXTURE */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    border-bottom: 1px solid rgba(0,255,65,0.15);
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px var(--green);
+    animation: flicker 4s infinite;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--green);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transition: text-shadow 0.3s;
+  }
+
+  .nav-links a:hover {
+    text-shadow: 0 0 15px var(--green), 0 0 30px var(--green);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 80px;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,65,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,65,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+  }
+
+  @keyframes gridMove {
+    0% { transform: perspective(500px) rotateX(30deg) translateY(0); }
+    100% { transform: perspective(500px) rotateX(30deg) translateY(60px); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .hero-logo-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin-bottom: -20px;
+border-radius: 50%;
+ 
+  }
+
+  .hero-logo-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+ object-fit: cover;
+  object-position: center; 
+    filter: drop-shadow(0 0 40px rgba(0,255,65,0.6)) drop-shadow(0 0 80px rgba(0,255,65,0.3));
+    animation: logoFloat 3s ease-in-out infinite, logoPulse 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+  }
+
+  @keyframes logoPulse {
+    0% { filter: drop-shadow(0 0 30px rgba(0,255,65,0.5)) drop-shadow(0 0 60px rgba(0,255,65,0.2)); }
+    100% { filter: drop-shadow(0 0 60px rgba(0,255,65,0.9)) drop-shadow(0 0 120px rgba(0,255,65,0.4)); }
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(4rem, 12vw, 9rem);
+    letter-spacing: 8px;
+    color: var(--green);
+    text-shadow:
+      0 0 20px var(--green),
+      0 0 40px var(--green),
+      0 0 80px rgba(0,255,65,0.5);
+    animation: flicker 5s infinite;
+    line-height: 1;
+  }
+
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.8; }
+    97% { opacity: 1; }
+    98% { opacity: 0.6; }
+    99% { opacity: 1; }
+  }
+
+  .hero-subtitle {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.7rem, 2vw, 1rem);
+    letter-spacing: 6px;
+    color: rgba(0,255,65,0.7);
+    text-transform: uppercase;
+    margin-top: 16px;
+    animation: typeIn 2s steps(40) 0.5s both;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  @keyframes typeIn {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  .ca-box {
+    margin-top: 40px;
+    border: 1px solid rgba(0,255,65,0.4);
+    padding: 18px 30px;
+    position: relative;
+    background: rgba(0,255,65,0.03);
+    cursor: pointer;
+    transition: all 0.3s;
+    max-width: 600px;
+  }
+
+  .ca-box::before, .ca-box::after {
+    content: '';
+    position: absolute;
+    width: 10px; height: 10px;
+    border-color: var(--green);
+    border-style: solid;
+  }
+  .ca-box::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .ca-box::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .ca-box:hover {
+    background: rgba(0,255,65,0.08);
+    box-shadow: 0 0 30px rgba(0,255,65,0.2), inset 0 0 20px rgba(0,255,65,0.05);
+  }
+
+  .ca-label {
+    font-size: 0.6rem;
+    letter-spacing: 4px;
+    color: rgba(0,255,65,0.5);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .ca-address {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.55rem, 1.5vw, 0.75rem);
+    color: var(--green);
+    word-break: break-all;
+    letter-spacing: 2px;
+  }
+
+  .ca-copy-hint {
+    font-size: 0.55rem;
+    letter-spacing: 3px;
+    color: rgba(0,255,65,0.35);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 20px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    border: 1px solid var(--green);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: var(--black);
+    font-weight: 700;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: rgba(255,255,255,0.3);
+    transform: skewX(-20deg);
+    transition: left 0.4s;
+  }
+
+  .btn-primary:hover::before { left: 200%; }
+  .btn-primary:hover { box-shadow: 0 0 30px var(--green), 0 0 60px rgba(0,255,65,0.4); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--green);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(0,255,65,0.1);
+    box-shadow: 0 0 20px rgba(0,255,65,0.3);
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--green);
+    color: var(--black);
+    padding: 12px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ticker-track {
+    display: flex;
+    gap: 80px;
+    white-space: nowrap;
+    animation: ticker 15s linear infinite;
+    font-family: 'Bebas Neue', monospace;
+    font-size: 1.1rem;
+    letter-spacing: 4px;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item::before { content: '★ '; }
+
+  /* SECTIONS */
+  section {
+    padding: 120px 60px;
+    position: relative;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 80px;
+  }
+
+  .section-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(0,255,65,0.08);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    line-height: 1;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .about-text p {
+    font-size: 0.95rem;
+    line-height: 2.2;
+    color: rgba(0,255,65,0.8);
+    margin-bottom: 24px;
+  }
+
+  .about-text p strong { color: var(--green); }
+
+  .about-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-logo {
+    width: 320px;
+    height: 320px;
+ border-radius: 50%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 50px rgba(0,255,65,0.7));
+    animation: logoFloat 4s ease-in-out infinite;
+  }
+
+  .about-ring {
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border: 1px solid rgba(0,255,65,0.2);
+    border-radius: 50%;
+    animation: spin 20s linear infinite;
+  }
+
+  .about-ring::before {
+    content: '';
+    position: absolute;
+    top: -4px; left: 50%;
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* TOKENOMICS */
+  .tokenomics-bg {
+    background: rgba(0,255,65,0.02);
+    border-top: 1px solid rgba(0,255,65,0.1);
+    border-bottom: 1px solid rgba(0,255,65,0.1);
+  }
+
+  .token-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .token-card {
+    border: 1px solid rgba(0,255,65,0.25);
+    padding: 40px 30px;
+    position: relative;
+    transition: all 0.4s;
+    background: rgba(0,255,65,0.02);
+  }
+
+  .token-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,255,65,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .token-card:hover {
+    border-color: rgba(0,255,65,0.6);
+    box-shadow: 0 0 40px rgba(0,255,65,0.1), inset 0 0 30px rgba(0,255,65,0.03);
+    transform: translateY(-4px);
+  }
+
+  .token-card:hover::before { opacity: 1; }
+
+  .token-icon {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+  }
+
+  .token-label {
+    font-size: 0.6rem;
+    letter-spacing: 5px;
+    color: rgba(0,255,65,0.4);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .token-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 15px rgba(0,255,65,0.5);
+    margin-bottom: 10px;
+  }
+
+  .token-desc {
+    font-size: 0.8rem;
+    color: rgba(0,255,65,0.55);
+    line-height: 1.7;
+  }
+
+  /* ROADMAP */
+  .roadmap-list {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .roadmap-line {
+    position: absolute;
+    left: 30px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--green), rgba(0,255,65,0.1));
+  }
+
+  .roadmap-item {
+    display: flex;
+    gap: 50px;
+    margin-bottom: 60px;
+    align-items: flex-start;
+    position: relative;
+    opacity: 0;
+    transform: translateX(-20px);
+    animation: slideIn 0.6s forwards;
+  }
+
+  .roadmap-item:nth-child(2) { animation-delay: 0.1s; }
+  .roadmap-item:nth-child(3) { animation-delay: 0.2s; }
+  .roadmap-item:nth-child(4) { animation-delay: 0.3s; }
+  .roadmap-item:nth-child(5) { animation-delay: 0.4s; }
+
+  @keyframes slideIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .roadmap-dot {
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    border: 2px solid var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+    background: var(--black);
+    transition: all 0.3s;
+  }
+
+  .roadmap-item.active .roadmap-dot {
+    background: var(--green);
+    color: var(--black);
+    box-shadow: 0 0 30px var(--green);
+  }
+
+  .roadmap-content h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    color: var(--green);
+  }
+
+  .roadmap-content ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .roadmap-content li {
+    font-size: 0.8rem;
+    color: rgba(0,255,65,0.65);
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .roadmap-content li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+  }
+
+  /* HOW TO BUY */
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .how-step {
+    padding: 40px 30px;
+    border: 1px solid rgba(0,255,65,0.15);
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .how-step:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 30px rgba(0,255,65,0.1);
+  }
+
+  .step-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 6rem;
+    color: rgba(0,255,65,0.06);
+    line-height: 1;
+    position: absolute;
+    top: 10px;
+    right: 20px;
+  }
+
+  .step-icon {
+    font-size: 2rem;
+    margin-bottom: 20px;
+  }
+
+  .step-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+    color: var(--green);
+  }
+
+  .step-desc {
+    font-size: 0.8rem;
+    line-height: 1.9;
+    color: rgba(0,255,65,0.6);
+  }
+
+  /* COMMUNITY */
+  .community-center {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .community-center p {
+    font-size: 1rem;
+    line-height: 2;
+    color: rgba(0,255,65,0.7);
+    margin-bottom: 50px;
+  }
+
+  .social-links {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .social-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 32px;
+    border: 1px solid rgba(0,255,65,0.4);
+    color: var(--green);
+    text-decoration: none;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .social-btn:hover {
+    background: var(--green);
+    color: var(--black);
+    box-shadow: 0 0 30px rgba(0,255,65,0.4);
+  }
+
+  .social-icon { font-size: 1.2rem; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid rgba(0,255,65,0.15);
+    padding: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 30px;
+  }
+
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 5px;
+    text-shadow: 0 0 20px var(--green);
+  }
+
+  .footer-note {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: rgba(0,255,65,0.3);
+    line-height: 1.9;
+    max-width: 400px;
+    text-align: right;
+  }
+
+  /* GLITCH effect */
+  .glitch {
+    position: relative;
+  }
+
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  .glitch::before {
+    left: 2px;
+    text-shadow: -2px 0 rgba(255,0,100,0.5);
+    animation: glitch1 3s infinite;
+    clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+  }
+
+  .glitch::after {
+    left: -2px;
+    text-shadow: 2px 0 rgba(0,200,255,0.5);
+    animation: glitch2 3s infinite;
+    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+  }
+
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translateX(0); opacity: 0; }
+    92% { transform: translateX(-3px); opacity: 1; }
+    94% { transform: translateX(3px); opacity: 0.8; }
+    96% { transform: translateX(0); opacity: 0; }
+  }
+
+  @keyframes glitch2 {
+    0%, 88%, 100% { transform: translateX(0); opacity: 0; }
+    90% { transform: translateX(3px); opacity: 1; }
+    92% { transform: translateX(-3px); opacity: 0.8; }
+    94% { transform: translateX(0); opacity: 0; }
+  }
+
+  /* COPY TOAST */
+  .toast {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    background: var(--green);
+    color: var(--black);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    padding: 14px 24px;
+    z-index: 10000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-visual { display: none; }
+    footer { padding: 40px 24px; }
+    .footer-note { text-align: left; }
+    .hero-logo-wrap { width: 260px; height: 200px; }
+    .hero-title { letter-spacing: 4px; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ALIENUNC</div>
+  <ul class="nav-links">
+    <li><a href="#about">ABOUT</a></li>
+    <li><a href="#tokenomics">TOKENOMICS</a></li>
+    <li><a href="#roadmap">ROADMAP</a></li>
+    <li><a href="#buy">HOW TO BUY</a></li>
+    <li><a href="#community">COMMUNITY</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-logo-wrap">
+      <img src="HH-Jg7tXsAMyKbh.jpg" alt="ALIENUNC Logo" class="hero-logo-img">
+    </div>
+    <h1 class="hero-title glitch" data-text="ALIENUNC">ALIENUNC</h1>
+    <p class="hero-subtitle">YOUR COOLEST UNCLE JUST LANDED FROM OUTER SPACE</p>
+
+    <div class="ca-box" onclick="copyCA()">
+      <div class="ca-label">Contract Address · Solana</div>
+      <div class="ca-address">FWj5pEqsCnpDww2WsdwfCmA2qyGG6FZtJeXpuUwWpump</div>
+      <div class="ca-copy-hint">[ CLICK TO COPY ]</div>
+    </div>
+
+    <div class="hero-buttons">
+      <a href="https://pump.fun" target="_blank" class="btn btn-primary">BUY NOW</a>
+      <a href="#about" class="btn btn-secondary">LEARN MORE</a>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">ALIENUNC</span>
+    <span class="ticker-item">TO THE MOON</span>
+    <span class="ticker-item">ALIEN UNCLE APPROVES</span>
+    <span class="ticker-item">SOLANA MEMECOIN</span>
+    <span class="ticker-item">BUY THE DIP</span>
+    <span class="ticker-item">ALIENUNC</span>
+    <span class="ticker-item">TO THE MOON</span>
+    <span class="ticker-item">ALIEN UNCLE APPROVES</span>
+    <span class="ticker-item">SOLANA MEMECOIN</span>
+    <span class="ticker-item">BUY THE DIP</span>
+    <span class="ticker-item">ALIENUNC</span>
+    <span class="ticker-item">TO THE MOON</span>
+    <span class="ticker-item">ALIEN UNCLE APPROVES</span>
+    <span class="ticker-item">SOLANA MEMECOIN</span>
+    <span class="ticker-item">BUY THE DIP</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <h2 class="section-title">WHO IS<br>ALIEN UNC?</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>
+        Somewhere between <strong>Area 51 and your family reunion</strong>, an alien uncle crash-landed on the Solana blockchain — sunglasses on, vibes immaculate, bags packed with gains.
+      </p>
+      <p>
+        <strong>ALIENUNC</strong> isn't just a memecoin. It's a movement. Your alien uncle has seen civilizations rise and fall across the cosmos, and every single one of them <strong>wished they bought the dip</strong>.
+      </p>
+      <p>
+        He's cool. He's mysterious. He's wearing shades indoors because the future is <strong>too bright</strong>. Join the family — the intergalactic one.
+      </p>
+      <div class="hero-buttons" style="margin-top: 30px; justify-content: flex-start;">
+        <a href="#buy" class="btn btn-primary">GET $ALIENUNC</a>
+      </div>
+    </div>
+    <div class="about-visual">
+      <div class="about-ring"></div>
+      <img src="HH-Jg7tXsAMyKbh.jpg" alt="Alien Unc" class="about-logo">
+    </div>
+  </div>
+</section>
+
+<!-- TOKENOMICS -->
+<section id="tokenomics" class="tokenomics-bg">
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <h2 class="section-title">TOKENOMICS</h2>
+  </div>
+  <div class="token-grid">
+    <div class="token-card">
+      <div class="token-icon">👽</div>
+      <div class="token-label">Total Supply</div>
+      <div class="token-value">1B</div>
+      <div class="token-desc">1,000,000,000 ALIENUNC tokens exist in the cosmos. No minting. No funny business.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-icon">🔥</div>
+      <div class="token-label">Tax</div>
+      <div class="token-value">0 / 0</div>
+      <div class="token-desc">Zero buy tax. Zero sell tax. Uncle doesn't tax family. It's that simple.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-icon">🔒</div>
+      <div class="token-label">Liquidity</div>
+      <div class="token-value">LOCKED</div>
+      <div class="token-desc">Liquidity is locked and the keys were thrown into a black hole. SAFU.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-icon">🚫</div>
+      <div class="token-label">Ownership</div>
+      <div class="token-value">RENOUNCED</div>
+      <div class="token-desc">Contract ownership renounced. The community runs this galaxy now.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <h2 class="section-title">MISSION<br>LOG</h2>
+  </div>
+  <div class="roadmap-list">
+    <div class="roadmap-line"></div>
+
+    <div class="roadmap-item active">
+      <div class="roadmap-dot">P1</div>
+      <div class="roadmap-content">
+        <h3>PHASE 1 — LANDING SEQUENCE</h3>
+        <ul>
+          <li>Token launch on pump.fun</li>
+          <li>Website + socials go live</li>
+          <li>Initial community building</li>
+          <li>First 1,000 alien holders</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="roadmap-item">
+      <div class="roadmap-dot">P2</div>
+      <div class="roadmap-content">
+        <h3>PHASE 2 — SIGNAL BOOST</h3>
+        <ul>
+          <li>Influencer outreach & KOL partnerships</li>
+          <li>Trending on Dexscreener & DEXtools</li>
+          <li>10,000 holders milestone</li>
+          <li>Meme campaign across X + TG</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="roadmap-item">
+      <div class="roadmap-dot">P3</div>
+      <div class="roadmap-content">
+        <h3>PHASE 3 — FIRST CONTACT</h3>
+        <ul>
+          <li>CEX listing campaigns begin</li>
+          <li>ALIENUNC merch drop</li>
+          <li>Community governance initiatives</li>
+          <li>50,000 holders milestone</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="roadmap-item">
+      <div class="roadmap-dot">P4</div>
+      <div class="roadmap-content">
+        <h3>PHASE 4 — GALACTIC DOMINATION</h3>
+        <ul>
+          <li>Tier-1 CEX listings</li>
+          <li>ALIENUNC ecosystem expansion</li>
+          <li>100K+ holder community</li>
+          <li>The uncle takes over the galaxy 👽</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO BUY -->
+<section id="buy" class="tokenomics-bg">
+  <div class="section-header">
+    <span class="section-number">04</span>
+    <h2 class="section-title">HOW TO<br>BUY</h2>
+  </div>
+  <div class="how-grid">
+    <div class="how-step">
+      <div class="step-number">01</div>
+      <div class="step-icon">💳</div>
+      <div class="step-title">GET A WALLET</div>
+      <div class="step-desc">Download Phantom or Solflare wallet. Create your account and keep your seed phrase safe — even from your alien uncle.</div>
+    </div>
+    <div class="how-step">
+      <div class="step-number">02</div>
+      <div class="step-icon">◎</div>
+      <div class="step-title">BUY SOLANA</div>
+      <div class="step-desc">Purchase SOL from any major exchange (Coinbase, Binance, Kraken) and send it to your Phantom wallet address.</div>
+    </div>
+    <div class="how-step">
+      <div class="step-number">03</div>
+      <div class="step-icon">🔄</div>
+      <div class="step-title">SWAP ON PUMP.FUN</div>
+      <div class="step-desc">Go to pump.fun or Raydium. Paste the CA and swap your SOL for $ALIENUNC. Set slippage to 2-5%.</div>
+    </div>
+    <div class="how-step">
+      <div class="step-number">04</div>
+      <div class="step-icon">👽</div>
+      <div class="step-title">HOLD & VIBE</div>
+      <div class="step-desc">Welcome to the family. Join the Telegram, post some memes, and let the alien uncle work his cosmic magic.</div>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top: 60px;">
+    <div class="ca-box" onclick="copyCA()" style="display: inline-block; max-width: 600px;">
+      <div class="ca-label">Contract Address</div>
+      <div class="ca-address">FWj5pEqsCnpDww2WsdwfCmA2qyGG6FZtJeXpuUwWpump</div>
+      <div class="ca-copy-hint">[ CLICK TO COPY ]</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="section-header">
+    <span class="section-number">05</span>
+    <h2 class="section-title">JOIN THE<br>FAMILY</h2>
+  </div>
+  <div class="community-center">
+    <p>
+      The alien uncle didn't travel light-years across the galaxy to be alone. Join thousands of degens, believers, and intergalactic visionaries who know a 1000x when they see one.
+    </p>
+    <div class="social-links">
+      <a href="https://x.com/i/communities/1982448422398697730" target="_blank" class="social-btn">
+        <span class="social-icon">𝕏</span> TWITTER / X
+      </a>
+      <a href="https://t.me/alienuncportal"_blank" class="social-btn">
+        <span class="social-icon">✈</span> TELEGRAM
+      </a>
+      <a href="https://pump.fun/coin/FWj5pEqsCnpDww2WsdwfCmA2qyGG6FZtJeXpuUwWpump" target="_blank" class="social-btn">
+        <span class="social-icon">⚡</span> PUMP.FUN
+      </a>
+      <a href="https://dexscreener.com/solana/ftbbpwgvsuuawrcijathmuhx5nrswy9zpz8eqepraqac" target="_blank" class="social-btn">
+        <span class="social-icon">📊</span> DEXSCREENER
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ALIENUNC</div>
+  <div class="footer-note">
+    $ALIENUNC is a community memecoin with no intrinsic value or financial return expectation.<br>
+    This is not financial advice. Always DYOR. The alien uncle is not responsible for your bags.<br>
+    © 2025 ALIENUNC — All rights belong to the cosmos.
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ CA COPIED TO CLIPBOARD</div>
+
+<script>
+  function copyCA() {
+    const ca = 'FWj5pEqsCnpDww2WsdwfCmA2qyGG6FZtJeXpuUwWpump';
+    navigator.clipboard.writeText(ca).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    });
+  }
+
+  // Intersection observer for roadmap animation
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animationPlayState = 'running';
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.roadmap-item').forEach(el => {
+    el.style.animationPlayState = 'paused';
+    observer.observe(el);
+  });
+
+  // Parallax grid
+  window.addEventListener('mousemove', (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 10;
+    const y = (e.clientY / window.innerHeight - 0.5) * 10;
+    document.querySelector('.hero-grid').style.transform =
+      `perspective(500px) rotateX(30deg) translate(${x}px, ${y}px)`;
+  });
+</script>
+</body>
+</html>
